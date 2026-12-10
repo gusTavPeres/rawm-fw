@@ -6,7 +6,9 @@
  */
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#if IS_ENABLED(CONFIG_ESB)
 #include <esb.h>
+#endif
 #include "esb_link.h"
 #include "rawm.h"
 
@@ -19,6 +21,14 @@ static esb_link_rx_cb s_rx_cb;
 void esb_link_set_addr(const uint8_t addr[16]) { memcpy(s_addr, addr, 16); }
 void esb_link_set_channel(uint8_t ch) { s_ch = ch; }
 void esb_link_set_rx_cb(esb_link_rx_cb cb) { s_rx_cb = cb; }
+
+#if !IS_ENABLED(CONFIG_ESB)
+/* Build sem ESB (ex.: modo BLE): stubs. */
+int esb_link_init_ptx(void) { return -ENOTSUP; }
+int esb_link_init_prx(void) { return -ENOTSUP; }
+void esb_link_disable(void) {}
+int esb_link_send(const uint8_t *d, size_t n) { ARG_UNUSED(d); ARG_UNUSED(n); return -ENOTSUP; }
+#else
 
 static void event_handler(struct esb_evt const *event)
 {
@@ -90,3 +100,4 @@ int esb_link_send(const uint8_t *data, size_t len)
 	memcpy(p.data, data, p.length);
 	return esb_write_payload(&p);
 }
+#endif /* CONFIG_ESB */
