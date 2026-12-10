@@ -11,6 +11,7 @@
 #include "rawm_proto.h"
 #include "rawm_pairing.h"
 #include "rawm_ctl.h"
+#include "rawm_power.h"
 
 LOG_MODULE_REGISTER(mouse54l, LOG_LEVEL_INF);
 
@@ -35,7 +36,6 @@ int main(void)
 
 	struct rawm_hid_report rep = {0};
 	uint8_t pkt[RAWM_ESB_PAYLOAD_LEN];
-	uint32_t period = 1000000U / (c->polling_hz ? c->polling_hz : 1000);
 
 	while (1) {
 		if (rawm_sensor_present()) {
@@ -43,7 +43,7 @@ int main(void)
 		}
 		size_t n = rawm_pack_event(pkt, (const uint8_t *)&rep, sizeof(rep));
 		esb_link_send(pkt, n);
-		k_usleep(period);
+		k_usleep(rawm_power_report_period_us());   /* cadência pelo perfil de energia */
 	}
 	return 0;
 }
