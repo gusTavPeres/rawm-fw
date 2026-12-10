@@ -5,8 +5,10 @@
  */
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
-#include <zephyr/settings/settings.h>
 #include <string.h>
+#if IS_ENABLED(CONFIG_SETTINGS)
+#include <zephyr/settings/settings.h>
+#endif
 #include "rawm_config.h"
 
 LOG_MODULE_REGISTER(rawm_cfg, LOG_LEVEL_INF);
@@ -31,6 +33,7 @@ void rawm_config_defaults(struct rawm_config *c)
 	c->serial = 0;
 }
 
+#if IS_ENABLED(CONFIG_SETTINGS)
 static int set_cb(const char *name, size_t len, settings_read_cb rc, void *arg)
 {
 	if (settings_name_steq(name, "blob", NULL)) {
@@ -40,15 +43,20 @@ static int set_cb(const char *name, size_t len, settings_read_cb rc, void *arg)
 	return -ENOENT;
 }
 static struct settings_handler h = { .name = "rawm", .h_set = set_cb };
+#endif
 
 int rawm_config_init(void)
 {
 	rawm_config_defaults(&cfg);
+#if IS_ENABLED(CONFIG_SETTINGS)
 	int err = settings_subsys_init();
 	if (err) return err;
 	err = settings_register(&h);
 	if (err) return err;
 	(void)settings_load();
+#else
+	LOG_WRN("sem persistência (CONFIG_SETTINGS off): config só em RAM");
+#endif
 	LOG_INF("cfg: cpi=%u pm=%u lod=%u conn=%u paired=%d",
 		cfg.cpi, cfg.power_mode, cfg.lod, cfg.conn, cfg.paired);
 	return 0;
@@ -58,7 +66,12 @@ struct rawm_config *rawm_config_get(void) { return &cfg; }
 
 int rawm_config_save(void)
 {
+#if IS_ENABLED(CONFIG_SETTINGS)
 	int err = settings_save_one("rawm/blob", &cfg, sizeof(cfg));
 	LOG_INF("config salva err=%d", err);
 	return err;
+#else
+	LOG_WRN("save ignorado (sem CONFIG_SETTINGS)");
+	return -ENOTSUP;
+#endif
 }

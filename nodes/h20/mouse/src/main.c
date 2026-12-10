@@ -12,6 +12,8 @@
 
 #include <m54_link.h>
 #include "m54_sensor.h"
+#include "rawm_config.h"   /* core compartilhado */
+#include "rawm_ctl.h"
 
 LOG_MODULE_REGISTER(m54_mouse, LOG_LEVEL_INF);
 
@@ -63,11 +65,13 @@ int main(void)
 	uint32_t sent = 0, ipc_err = 0;
 	int err;
 
+	rawm_config_init();            /* core compartilhado: perfil/config */
 	err = m54_sensor_init();
 	if (err) {
 		LOG_ERR("sensor: %d", err);
 		return 0;
 	}
+	rawm_ctl_apply_all();          /* aplica cpi/energia/rgb da config */
 	err = ipc_service_open_instance(ipc);
 	if (err < 0 && err != -EALREADY) {
 		LOG_ERR("ipc_service_open_instance: %d", err);
