@@ -10,8 +10,10 @@ cada nó só pluga backends de rádio/USB/HID.
 |----|------|-------|-------|
 | `nodes/mouse-54l` | nRF54L15 | mouse, ESB PTX | `nrf54l15dk/nrf54l15/cpuapp` |
 | `nodes/dongle-54l` | nRF54L15 | dongle, ESB PRX | `nrf54l15dk/nrf54l15/cpuapp` |
-| `nodes/mouse-54h` + `radio` | nRF54H20 | mouse tri-mode (USB HS nativo) | `nrf54h20dk/nrf54h20/cpuapp` (sysbuild) |
-| `nodes/dongle-54h` | nRF54H20 | dongle | `nrf54h20dk/nrf54h20/cpuapp` (sysbuild) |
+| `nodes/h20/mouse` (+`radio`) | nRF54H20 | mouse tri-mode (USB HS nativo, ESB no cpurad) | `nrf54h20dk/nrf54h20/cpuapp` (sysbuild) |
+| `nodes/h20/dongle` | nRF54H20 | dongle | `nrf54h20dk/nrf54h20/cpuapp` (sysbuild) |
+
+Estado honesto (real × preview × TODO): **ver [STATUS.md](STATUS.md)** e [CHANGELOG.md](CHANGELOG.md).
 
 > No nRF54L o USB com fio depende de um chip-ponte (SPI); no nRF54H20 o USB HS é nativo
 > e os 3 modos (wired / 2.4G / BLE) cabem num chip só.
