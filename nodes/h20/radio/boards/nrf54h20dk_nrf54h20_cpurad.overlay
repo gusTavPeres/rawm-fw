@@ -1,0 +1,17 @@
+/* Recursos que o ESB usa no cpurad do nRF54H20 (do exemplo esb_prx do NCS v3.4.3).
+ * O GPIOTE130 do exemplo ficou de fora: ele so serve aos LEDs/botoes e aqui pertence ao cpuapp
+ * (os dois nucleos pedindo o mesmo canal impede o chip de iniciar: erro do periphconf-check). */
+/ {
+	cpurad_cpusys_errata216_mboxes: errata216_mboxes {
+		compatible = "zephyr,mbox-ipm";
+		status = "okay";
+		mboxes = <&cpusys_vevif 0x14>, <&cpusys_vevif 0x15>;
+		mbox-names = "on_req", "off_req";
+	};
+};
+
+&dppic020 {
+	status = "okay";
+	source-channels = <0 1 2 3 4 5>;
+	sink-channels = <6 7 8 9 10 11>;
+};

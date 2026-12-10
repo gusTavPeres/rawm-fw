@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+description: PixArt PAW3950 (sensor optico de mouse) por SPI
+compatible: "pixart,paw3950"
+include: spi-device.yaml
+properties:
+  motion-gpios:
+    type: phandle-array
+    description: Pino MOTION (ativo baixo) do sensor

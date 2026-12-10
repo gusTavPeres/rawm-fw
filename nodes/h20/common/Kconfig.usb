@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+config M54_USB_VID
+	hex "USB VID"
+	default 0x1209
+	help
+	  0x1209 = pid.codes (VIDs gratuitos para hardware open source). Pedir um PID proprio.
+
+config M54_USB_PID
+	hex "USB PID"
+	default 0x0001
+	help
+	  0x0001 e o PID de teste do pid.codes: trocar antes de distribuir.
+
+config M54_USB_PRODUCT
+	string "Nome do produto USB"
+	default "mouse-54h"

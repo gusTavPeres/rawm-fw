@@ -1,0 +1,46 @@
+/*
+ * EXEMPLO de ligacao do PAW3950 na nRF54H20 DK (pinos tirados do exemplo spis_wakeup do Zephyr,
+ * porta 0: SCK P0.01, MOSI P0.07, MISO P0.09, CS P0.11, MOTION P0.04). Conferir com o
+ * esquematico da DK/da sua placa antes de ligar qualquer coisa.
+ * Uso: west build ... -- -DEXTRA_DTC_OVERLAY_FILE=exemplo_paw3950.overlay
+ */
+&gpio0 {
+	status = "okay";
+};
+
+&pinctrl {
+	spi131_paw_default: spi131_paw_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 1)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 7)>,
+				<NRF_PSEL(SPIM_MISO, 0, 9)>;
+		};
+	};
+
+	spi131_paw_sleep: spi131_paw_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 1)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 7)>,
+				<NRF_PSEL(SPIM_MISO, 0, 9)>;
+			low-power-enable;
+		};
+	};
+};
+
+&spi131 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	pinctrl-0 = <&spi131_paw_default>;
+	pinctrl-1 = <&spi131_paw_sleep>;
+	pinctrl-names = "default", "sleep";
+	overrun-character = <0x00>;
+	memory-regions = <&cpuapp_dma_region>;   /* SPI do dominio global precisa de RAM de DMA */
+	cs-gpios = <&gpio0 11 GPIO_ACTIVE_LOW>;
+
+	paw3950: paw3950@0 {
+		compatible = "pixart,paw3950";
+		reg = <0>;
+		spi-max-frequency = <DT_FREQ_M(8)>;
+		motion-gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+	};
+};

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+menu "mouse-54h radio"
+
+choice M54_ROLE
+	prompt "Papel no enlace ESB"
+	default M54_ROLE_PRX
+
+config M54_ROLE_PRX
+	bool "PRX (dongle): recebe do mouse e repassa ao cpuapp"
+
+config M54_ROLE_PTX
+	bool "PTX (mouse): recebe do cpuapp e transmite"
+
+endchoice
+
+config M54_RF_CHANNEL
+	int "Canal de radio (2400 + N MHz)"
+	range 0 100
+	default 40
+
+config M54_RETRANSMITS
+	int "Retransmissoes por pacote (PTX)"
+	range 0 15
+	default 2
+	help
+	  Poucas: um pacote atrasado ja foi substituido pelo proximo (8 kHz = 125 us).
+
+config M54_4MBPS
+	bool "Usar 4 Mbit/s (se o radio suportar)"
+	default y
+
+endmenu
+
+source "Kconfig.zephyr"

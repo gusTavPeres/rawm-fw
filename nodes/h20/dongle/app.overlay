@@ -1,0 +1,10 @@
+/* HID do mouse: polling de 125 us (8 kHz) em USB High-Speed (igual ao nrf_desktop no nRF54H20). */
+/ {
+	hid_mouse: hid_mouse {
+		compatible = "zephyr,hid-device";
+		label = "HID_MOUSE";
+		protocol-code = "none";
+		in-polling-period-us = <125>;
+		in-report-size = <8>;
+	};
+};

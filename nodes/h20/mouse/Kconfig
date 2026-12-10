@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+menu "mouse-54h"
+
+choice M54_SENSOR
+	prompt "Fonte de movimento"
+	default M54_SENSOR_PAW3950 if DT_HAS_PIXART_PAW3950_ENABLED
+	default M54_SENSOR_FAKE
+
+config M54_SENSOR_FAKE
+	bool "Falso: desenha um circulo (para testar radio/USB sem sensor)"
+
+config M54_SENSOR_PAW3950
+	bool "PixArt PAW3950 por SPI"
+	depends on DT_HAS_PIXART_PAW3950_ENABLED
+	select SPI
+
+endchoice
+
+config M54_REPORT_PERIOD_US
+	int "Periodo do laco de leitura (us)"
+	default 125
+	help
+	  Com o tick de 32 us do nRF54H20, 125 vira 128 us (~7,8 kHz). No produto o ritmo deve vir
+	  do sensor (pino MOTION) ou do radio, nao do timer do kernel.
+
+endmenu
+
+source "Kconfig.zephyr"
