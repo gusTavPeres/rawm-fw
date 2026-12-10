@@ -12,6 +12,7 @@
 #include "rawm_pairing.h"
 #include "rawm_ctl.h"
 #include "rawm_power.h"
+#include "rawm_rgb.h"
 
 LOG_MODULE_REGISTER(mouse54l, LOG_LEVEL_INF);
 
@@ -20,6 +21,7 @@ int main(void)
 	LOG_INF("=== RAWM mouse 54L (PTX) ===");
 	rawm_config_init();
 	struct rawm_config *c = rawm_config_get();
+	rawm_rgb_init();
 
 	if (rawm_sensor_init() == 0) {
 		rawm_ctl_apply_all();   /* cpi/energia/rgb da config */
