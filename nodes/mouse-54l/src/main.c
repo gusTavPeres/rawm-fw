@@ -1,0 +1,42 @@
+/*
+ * RAWM mouse (nRF54L15) — ESB PTX. Usa o core compartilhado (common/).
+ * SPDX-License-Identifier: Apache-2.0
+ */
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include "rawm.h"
+#include "rawm_config.h"
+#include "esb_link.h"
+#include "paw3950.h"
+#include "rawm_proto.h"
+
+LOG_MODULE_REGISTER(mouse54l, LOG_LEVEL_INF);
+
+int main(void)
+{
+	LOG_INF("=== RAWM mouse 54L (PTX) ===");
+	rawm_config_init();
+	struct rawm_config *c = rawm_config_get();
+
+	if (rawm_sensor_init() == 0) {
+		rawm_sensor_set_cpi(c->cpi);
+	}
+	esb_link_set_addr(c->esb_addr);
+	if (esb_link_init_ptx()) {
+		return 0;
+	}
+
+	struct rawm_hid_report rep = {0};
+	uint8_t pkt[RAWM_ESB_PAYLOAD_LEN];
+	uint32_t period = 1000000U / (c->polling_hz ? c->polling_hz : 1000);
+
+	while (1) {
+		if (rawm_sensor_present()) {
+			rawm_sensor_read(&rep);
+		}
+		size_t n = rawm_pack_event(pkt, (const uint8_t *)&rep, sizeof(rep));
+		esb_link_send(pkt, n);
+		k_usleep(period);
+	}
+	return 0;
+}
