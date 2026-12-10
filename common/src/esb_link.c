@@ -75,6 +75,11 @@ int esb_link_init_prx(void)
 	return err ? err : esb_start_rx();
 }
 
+void esb_link_disable(void)
+{
+	esb_disable();
+}
+
 int esb_link_send(const uint8_t *data, size_t len)
 {
 	struct esb_payload p = { 0 };

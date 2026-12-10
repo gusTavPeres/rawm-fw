@@ -3,6 +3,6 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(rawm_dongle_54l)
 
 set(CORE ${CMAKE_CURRENT_SOURCE_DIR}/../../common)
-file(GLOB CORE_SRC ${CORE}/src/*.c)
+file(GLOB CORE_SRC CONFIGURE_DEPENDS ${CORE}/src/*.c)
 target_sources(app PRIVATE src/main.c ${CORE_SRC})
 target_include_directories(app PRIVATE ${CORE}/include)

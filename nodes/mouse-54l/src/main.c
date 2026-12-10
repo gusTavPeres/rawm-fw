@@ -9,6 +9,7 @@
 #include "esb_link.h"
 #include "paw3950.h"
 #include "rawm_proto.h"
+#include "rawm_pairing.h"
 
 LOG_MODULE_REGISTER(mouse54l, LOG_LEVEL_INF);
 
@@ -21,6 +22,11 @@ int main(void)
 	if (rawm_sensor_init() == 0) {
 		rawm_sensor_set_cpi(c->cpi);
 	}
+	if (!rawm_pairing_done()) {
+		LOG_INF("sem par: entrando em pareamento...");
+		rawm_pairing_run_mouse(3000);   /* best-effort; usa addr default se falhar */
+	}
+	esb_link_set_channel(RAWM_RF_CHANNEL);
 	esb_link_set_addr(c->esb_addr);
 	if (esb_link_init_ptx()) {
 		return 0;

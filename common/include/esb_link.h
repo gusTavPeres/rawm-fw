@@ -16,5 +16,6 @@ void esb_link_set_rx_cb(esb_link_rx_cb cb);
 int esb_link_init_ptx(void);   /* mouse */
 int esb_link_init_prx(void);   /* dongle */
 int esb_link_send(const uint8_t *data, size_t len);
+void esb_link_disable(void);   /* desliga o ESB (p/ re-init com outro addr) */
 
 #endif

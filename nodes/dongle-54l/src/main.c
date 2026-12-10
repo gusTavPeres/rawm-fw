@@ -8,6 +8,7 @@
 #include "rawm.h"
 #include "rawm_config.h"
 #include "esb_link.h"
+#include "rawm_pairing.h"
 
 LOG_MODULE_REGISTER(dongle54l, LOG_LEVEL_INF);
 
@@ -22,6 +23,11 @@ int main(void)
 	LOG_INF("=== RAWM dongle 54L (PRX) ===");
 	rawm_config_init();
 	struct rawm_config *c = rawm_config_get();
+	if (!rawm_pairing_done()) {
+		LOG_INF("sem par: oferecendo pareamento...");
+		rawm_pairing_run_dongle(5000);
+	}
+	esb_link_set_channel(RAWM_RF_CHANNEL);
 	esb_link_set_addr(c->esb_addr);
 	esb_link_set_rx_cb(on_rx);
 	if (esb_link_init_prx()) {
