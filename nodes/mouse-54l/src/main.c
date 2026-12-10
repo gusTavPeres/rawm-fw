@@ -10,6 +10,7 @@
 #include "paw3950.h"
 #include "rawm_proto.h"
 #include "rawm_pairing.h"
+#include "rawm_ctl.h"
 
 LOG_MODULE_REGISTER(mouse54l, LOG_LEVEL_INF);
 
@@ -20,7 +21,7 @@ int main(void)
 	struct rawm_config *c = rawm_config_get();
 
 	if (rawm_sensor_init() == 0) {
-		rawm_sensor_set_cpi(c->cpi);
+		rawm_ctl_apply_all();   /* cpi/energia/rgb da config */
 	}
 	if (!rawm_pairing_done()) {
 		LOG_INF("sem par: entrando em pareamento...");
